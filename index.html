@@ -16,47 +16,78 @@
       --muted: #8e969c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; padding: 12px; overflow-x: hidden; }
-    
-    .page { display: none; flex-direction: column; flex: 1; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+    body { display: flex; flex-direction: column; padding: 12px; }
+
+    .page { display: none; flex-direction: column; height: 100%; overflow: hidden; }
     .page.active { display: flex; }
 
-    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 10px; gap: 8px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 8px; gap: 8px; flex-shrink: 0; }
     h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; color: var(--neon); }
     .btn-sm { background: var(--card); color: var(--text); border: 1px solid #2a3036; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .btn-neon { background: var(--neon); color: #000; border: none; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 800; width: 100%; cursor: pointer; }
 
-    /* Interface principale épurée */
-    .main-layout { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 10px; }
-    .left-col { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
-    .right-col { display: flex; flex-direction: column; gap: 10px; }
+    .speed-pill { background: var(--card); border: 1px solid #2a3036; padding: 6px 12px; border-radius: 10px; font-size: 18px; font-weight: 900; color: var(--text); }
+    .speed-pill small { font-size: 11px; color: var(--muted); font-weight: 700; }
 
-    .dial-wrap { position: relative; width: 290px; height: 290px; display: flex; align-items: center; justify-content: center; }
+    /* Interface principale */
+    .main-layout { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 10px; min-height: 0; }
+    .left-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 0; }
+    .right-col { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+
+    .dial-wrap { position: relative; width: 295px; height: 295px; display: flex; align-items: center; justify-content: center; }
     svg { width: 100%; height: 100%; overflow: visible; }
-    .center-readout { position: absolute; text-align: center; pointer-events: none; }
-    .deg-small { font-size: 20px; color: var(--muted); font-weight: 700; }
-    .note-big { font-size: 62px; font-weight: 900; line-height: 1; letter-spacing: -1.5px; }
+
+    .center-readout {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 13, 14, 0.85);
+      border: 1.5px solid #262c32;
+      border-radius: 16px;
+      padding: 4px 10px;
+      pointer-events: none;
+    }
+    .deg-small { font-size: 20px; color: var(--muted); font-weight: 800; line-height: 1.1; margin-bottom: 2px; }
+    .note-big { font-size: 88px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; }
     .dir-g { color: #38bdf8; }
     .dir-d { color: var(--neon); }
 
-    .btn-cal-main { background: #22272b; color: var(--text); border: 1.5px solid #3c444b; padding: 12px 22px; border-radius: 24px; font-size: 13px; font-weight: 800; cursor: pointer; margin-top: 8px; }
-    .btn-cal-main:active { transform: scale(0.97); border-color: var(--neon); }
+    /* Bouton Calibrer en bas à gauche */
+    .btn-cal-bottom-left {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      z-index: 20;
+      background: #22272b;
+      color: var(--text);
+      border: 1.5px solid #3c444b;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+    }
+    .btn-cal-bottom-left:active { transform: scale(0.96); border-color: var(--neon); }
 
-    .trips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .trip-box { background: var(--green); border-radius: 16px; padding: 14px 10px; text-align: center; cursor: pointer; transition: transform 0.1s; }
+    .trips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 54px; }
+    .trip-box { background: var(--green); border-radius: 16px; padding: 12px 10px; text-align: center; cursor: pointer; transition: transform 0.1s; }
     .trip-box:active { transform: scale(0.96); }
     .trip-title { font-size: 12px; font-weight: 800; opacity: 0.95; text-transform: uppercase; letter-spacing: 0.5px; }
-    .trip-val { font-size: 28px; font-weight: 900; margin: 4px 0; }
-    .trip-sub { font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.25); display: inline-block; padding: 3px 10px; border-radius: 10px; margin-top: 2px; }
+    .trip-val { font-size: 26px; font-weight: 900; margin: 3px 0; }
+    .trip-sub { font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.25); display: inline-block; padding: 3px 10px; border-radius: 10px; }
 
     /* Mode Paysage */
     @media (orientation: landscape) {
       .main-layout { flex-direction: row; align-items: center; }
-      .left-col { flex: 1.1; }
-      .right-col { flex: 0.9; justify-content: center; }
-      .dial-wrap { width: 230px; height: 230px; }
-      .note-big { font-size: 50px; }
-      .trips { grid-template-columns: 1fr; }
+      .left-col { flex: 1.2; }
+      .right-col { flex: 0.85; justify-content: center; }
+      .dial-wrap { width: 235px; height: 235px; }
+      .note-big { font-size: 72px; }
+      .trips { grid-template-columns: 1fr; padding-bottom: 0; }
     }
 
     body.force-landscape {
@@ -65,20 +96,28 @@
       left: 100vw;
       width: 100vh;
       height: 100vw;
-      min-height: 100vw;
       transform: rotate(90deg);
       transform-origin: top left;
     }
     body.force-landscape .main-layout { flex-direction: row; align-items: center; }
-    body.force-landscape .left-col { flex: 1.1; }
-    body.force-landscape .right-col { flex: 0.9; justify-content: center; }
-    body.force-landscape .dial-wrap { width: 220px; height: 220px; }
-    body.force-landscape .note-big { font-size: 48px; }
-    body.force-landscape .trips { grid-template-columns: 1fr; }
+    body.force-landscape .left-col { flex: 1.2; }
+    body.force-landscape .right-col { flex: 0.85; justify-content: center; }
+    body.force-landscape .dial-wrap { width: 225px; height: 225px; }
+    body.force-landscape .note-big { font-size: 68px; }
+    body.force-landscape .trips { grid-template-columns: 1fr; padding-bottom: 0; }
 
-    /* Page Réglages */
-    .settings-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; }
-    .card { background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid #22272c; }
+    /* Page Réglages défilable */
+    .settings-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 40px;
+    }
+    .card { background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid #22272c; flex-shrink: 0; }
     .card-title { font-size: 12px; font-weight: 800; color: var(--neon); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; }
     .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 13px; gap: 8px; }
     .row input, .row select { background: #0b0d0e; color: #fff; border: 1px solid #333; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; }
@@ -90,6 +129,11 @@
     .btn-plus { background: #162e1e; color: #4ade80; border: 1px solid #22543d; border-radius: 8px; height: 34px; font-size: 16px; font-weight: 900; cursor: pointer; }
     .btn-del { background: #2c1618; color: #ef4444; border: 1px solid #5c2327; border-radius: 8px; height: 34px; font-size: 13px; font-weight: 800; cursor: pointer; }
     .btn-reset-tiers { background: transparent; color: var(--muted); border: 1px solid #333; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; }
+
+    /* Carnet de notes dans réglages */
+    .notes-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 200px; overflow-y: auto; }
+    .note-item { display: flex; justify-content: space-between; align-items: center; background: #0b0d0e; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid #24292e; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--neon); color: var(--neon); padding: 9px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; flex: 1; }
   </style>
 </head>
 <body>
@@ -99,7 +143,7 @@
     <header>
       <button class="btn-sm" onclick="openSettings()">⚙ Réglages</button>
       <h1>RECO VOLANT</h1>
-      <div id="statusBadge" style="font-size:11px; color:var(--muted); font-weight:700;">Capteurs OFF</div>
+      <div class="speed-pill"><span id="speedVal">0</span> <small>km/h</small></div>
     </header>
 
     <div class="main-layout">
@@ -115,7 +159,6 @@
             <div class="note-big" id="noteDisplay">DROIT</div>
           </div>
         </div>
-        <button class="btn-cal-main" onclick="calibrate()">🎯 Calibrer Volant (0°)</button>
       </div>
 
       <div class="right-col">
@@ -133,9 +176,11 @@
         </div>
       </div>
     </div>
+
+    <button class="btn-cal-bottom-left" onclick="calibrate()">🎯 Calibrer Volant (0°)</button>
   </div>
 
-  <!-- PAGE 2 : RÉGLAGES DÉDIÉS -->
+  <!-- PAGE 2 : RÉGLAGES DÉDIÉS DÉFILABLES -->
   <div id="settingsPage" class="page">
     <header>
       <button class="btn-sm" onclick="closeSettings()">← Retour</button>
@@ -183,6 +228,18 @@
           <button class="btn-reset-tiers" onclick="resetDefaultTiers()">Réinitialiser les seuils par défaut</button>
         </div>
       </div>
+
+      <!-- Carnet de notes de copilote -->
+      <div class="card">
+        <div class="card-title">Carnet de Notes</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-outline" onclick="addNote()">+ Enregistrer virage</button>
+          <button class="btn-outline" onclick="exportNotes()">Exporter (.txt)</button>
+        </div>
+        <div class="notes-list" id="notesList">
+          <div style="color:var(--muted); font-size:12px; text-align:center; padding:8px;">Aucune note enregistrée</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -190,6 +247,7 @@
     let fusedAngle = 0, calOffset = 0, currentAngle = 0;
     let lastTimestamp = null, isLandscape = false;
     let totalMeters = 0, tripMeters = 0, lastPos = null;
+    let notes = [];
 
     const DEFAULT_SCALES = {
       '6to1': [
@@ -209,26 +267,45 @@
       ]
     };
 
-    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v2')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
-    const savedMode = localStorage.getItem('rally_mode_v2') || '6to1';
-    const savedStraight = localStorage.getItem('rally_straight_v2') || '15';
+    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v3')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
+    const savedMode = localStorage.getItem('rally_mode_v3') || '6to1';
+    const savedStraight = localStorage.getItem('rally_straight_v3') || '15';
 
     document.getElementById('scaleMode').value = savedMode;
     document.getElementById('straightThreshold').value = savedStraight;
 
-    // Dessin des graduations du cadran
+    // Compas complet 360° (-180° à +180°)
     const ticksG = document.getElementById('ticks');
-    for (let a = -180; a <= 180; a += 10) {
+    for (let a = -180; a < 180; a += 5) {
       const rad = (a - 90) * Math.PI / 180;
-      const r1 = 108, r2 = a % 30 === 0 ? 132 : 124;
+      const isMajor = a % 30 === 0;
+      const isMid = a % 15 === 0;
+      const r1 = 108;
+      const r2 = isMajor ? 133 : (isMid ? 127 : 121);
       const x1 = 150 + r1 * Math.cos(rad), y1 = 150 + r1 * Math.sin(rad);
       const x2 = 150 + r2 * Math.cos(rad), y2 = 150 + r2 * Math.sin(rad);
+
       const line = document.createElementNS("http://w3.org", "line");
       line.setAttribute("x1", x1); line.setAttribute("y1", y1);
       line.setAttribute("x2", x2); line.setAttribute("y2", y2);
-      line.setAttribute("stroke", a === 0 ? "#fff" : "#555");
-      line.setAttribute("stroke-width", a % 30 === 0 ? "2" : "1");
+      line.setAttribute("stroke", a === 0 ? "#ef4444" : (isMajor ? "#ffffff" : "#4b5563"));
+      line.setAttribute("stroke-width", a === 0 ? "3.5" : (isMajor ? "2" : "1"));
       ticksG.appendChild(line);
+
+      if (isMajor) {
+        const rTxt = 144;
+        const tx = 150 + rTxt * Math.cos(rad);
+        const ty = 150 + rTxt * Math.sin(rad) + 3.5;
+        const txt = document.createElementNS("http://w3.org", "text");
+        txt.setAttribute("x", tx);
+        txt.setAttribute("y", ty);
+        txt.setAttribute("fill", a === 0 ? "#ef4444" : "#9ca3af");
+        txt.setAttribute("font-size", "9.5");
+        txt.setAttribute("font-weight", "800");
+        txt.setAttribute("text-anchor", "middle");
+        txt.textContent = Math.abs(a);
+        ticksG.appendChild(txt);
+      }
     }
 
     function normalize180(deg) {
@@ -239,6 +316,7 @@
 
     function openSettings() {
       renderTierList();
+      renderNotes();
       document.getElementById('mainPage').classList.remove('active');
       document.getElementById('settingsPage').classList.add('active');
     }
@@ -251,9 +329,9 @@
     }
 
     function saveSettings() {
-      localStorage.setItem('rally_mode_v2', document.getElementById('scaleMode').value);
-      localStorage.setItem('rally_straight_v2', document.getElementById('straightThreshold').value);
-      localStorage.setItem('rally_scales_v2', JSON.stringify(scalesData));
+      localStorage.setItem('rally_mode_v3', document.getElementById('scaleMode').value);
+      localStorage.setItem('rally_straight_v3', document.getElementById('straightThreshold').value);
+      localStorage.setItem('rally_scales_v3', JSON.stringify(scalesData));
     }
 
     function onModeChange() {
@@ -331,21 +409,21 @@
       const straight = +document.getElementById('straightThreshold').value;
 
       if (absDeg < straight) return "DROIT";
-      if (mode === 'deg') return `${dir} ${Math.round(absDeg)}`;
+      if (mode === 'deg') return `${dir}${Math.round(absDeg)}`;
 
       const list = scalesData[mode] || [];
       for (let i = 0; i < list.length; i++) {
         if (absDeg <= list[i].maxDeg) {
-          return `${dir} ${list[i].label}`;
+          return `${dir}${list[i].label}`;
         }
       }
       const last = list[list.length - 1];
-      return last ? `${dir} ${last.label}` : `${dir} ${Math.round(absDeg)}`;
+      return last ? `${dir}${last.label}` : `${dir}${Math.round(absDeg)}`;
     }
 
     function updateUI() {
-      // Sens inversé ici (-1) pour correspondre au sens de braquage réel sur téléphone
-      currentAngle = normalize180(-(fusedAngle - calOffset));
+      // Sens normal
+      currentAngle = normalize180(fusedAngle - calOffset);
       const absDeg = Math.abs(currentAngle);
       const dir = currentAngle < 0 ? "G" : "D";
 
@@ -353,7 +431,14 @@
       const noteEl = document.getElementById('noteDisplay');
       const label = getNoteLabel(absDeg, dir);
       noteEl.textContent = label;
-      noteEl.style.fontSize = label.length > 6 ? "40px" : "60px";
+
+      if (label === "DROIT") {
+        noteEl.style.fontSize = "44px";
+      } else if (label.length > 4) {
+        noteEl.style.fontSize = "52px";
+      } else {
+        noteEl.style.fontSize = "86px";
+      }
       noteEl.className = "note-big " + (label === "DROIT" ? "" : (currentAngle < 0 ? "dir-g" : "dir-d"));
 
       const arc = document.getElementById('arcPath');
@@ -443,8 +528,9 @@
 
       if ("geolocation" in navigator) {
         navigator.geolocation.watchPosition((pos) => {
-          const { latitude, longitude, accuracy } = pos.coords;
+          const { latitude, longitude, accuracy, speed } = pos.coords;
           document.getElementById('gpsInfo').textContent = `GPS actif (précision ±${Math.round(accuracy)}m)`;
+          document.getElementById('speedVal').textContent = speed ? Math.round(speed * 3.6) : 0;
           if (lastPos) {
             const d = calcDist(lastPos.lat, lastPos.lon, latitude, longitude);
             if (d > 1.5 && accuracy < 25) {
@@ -460,8 +546,6 @@
       }
 
       document.getElementById('sensorBtn').textContent = "✅ Capteurs activés";
-      document.getElementById('statusBadge').textContent = "Volant ACTIF";
-      document.getElementById('statusBadge').style.color = "#4ade80";
     }
 
     function calcDist(lat1, lon1, lat2, lon2) {
@@ -470,6 +554,37 @@
       const dLon = (lon2 - lon1) * Math.PI / 180;
       const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    function addNote() {
+      const absDeg = Math.abs(currentAngle);
+      const dir = currentAngle < 0 ? "G" : "D";
+      const label = getNoteLabel(absDeg, dir);
+      const dist = Math.round(tripMeters);
+      notes.unshift({ dist, label, deg: Math.round(absDeg) });
+      tripMeters = 0;
+      updateTrips();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('notesList');
+      if (!notes.length) {
+        list.innerHTML = `<div style="color:var(--muted); font-size:12px; text-align:center; padding:8px;">Aucune note enregistrée</div>`;
+        return;
+      }
+      list.innerHTML = notes.map((n, i) => `
+        <div class="note-item">
+          <span style="color:var(--green)">${n.dist} m</span>
+          <span>${n.label} <small style="color:var(--muted)">(${n.deg}°)</small></span>
+          <span style="color:#ef4444; cursor:pointer" onclick="notes.splice(${i},1);renderNotes()">✕</span>
+        </div>
+      `).join('');
+    }
+
+    function exportNotes() {
+      const txt = notes.slice().reverse().map(n => `${n.dist}m -> ${n.label} (${n.deg}°)`).join('\n');
+      alert("Vos notes :\n\n" + (txt || "Aucune note"));
     }
 
     renderTierList();
