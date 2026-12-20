@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Rallye Reco Volant</title>
+  <style>
+    :root {
+      --bg: #0b0d0e;
+      --card: #15191c;
+      --neon: #d4ff00;
+      --green: #16a34a;
+      --text: #ffffff;
+      --muted: #8e969c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; padding: 12px; overflow-x: hidden; }
+    
+    .page { display: none; flex-direction: column; flex: 1; }
+    .page.active { display: flex; }
+
+    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 10px; gap: 8px; }
+    h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; color: var(--neon); }
+    .btn-sm { background: var(--card); color: var(--text); border: 1px solid #2a3036; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-neon { background: var(--neon); color: #000; border: none; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 800; width: 100%; cursor: pointer; }
+
+    /* Interface principale épurée */
+    .main-layout { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 10px; }
+    .left-col { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
+    .right-col { display: flex; flex-direction: column; gap: 10px; }
+
+    .dial-wrap { position: relative; width: 290px; height: 290px; display: flex; align-items: center; justify-content: center; }
+    svg { width: 100%; height: 100%; overflow: visible; }
+    .center-readout { position: absolute; text-align: center; pointer-events: none; }
+    .deg-small { font-size: 20px; color: var(--muted); font-weight: 700; }
+    .note-big { font-size: 62px; font-weight: 900; line-height: 1; letter-spacing: -1.5px; }
+    .dir-g { color: #38bdf8; }
+    .dir-d { color: var(--neon); }
+
+    .btn-cal-main { background: #22272b; color: var(--text); border: 1.5px solid #3c444b; padding: 12px 22px; border-radius: 24px; font-size: 13px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+    .btn-cal-main:active { transform: scale(0.97); border-color: var(--neon); }
+
+    .trips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .trip-box { background: var(--green); border-radius: 16px; padding: 14px 10px; text-align: center; cursor: pointer; transition: transform 0.1s; }
+    .trip-box:active { transform: scale(0.96); }
+    .trip-title { font-size: 12px; font-weight: 800; opacity: 0.95; text-transform: uppercase; letter-spacing: 0.5px; }
+    .trip-val { font-size: 28px; font-weight: 900; margin: 4px 0; }
+    .trip-sub { font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.25); display: inline-block; padding: 3px 10px; border-radius: 10px; margin-top: 2px; }
+
+    /* Mode Paysage */
+    @media (orientation: landscape) {
+      .main-layout { flex-direction: row; align-items: center; }
+      .left-col { flex: 1.1; }
+      .right-col { flex: 0.9; justify-content: center; }
+      .dial-wrap { width: 230px; height: 230px; }
+      .note-big { font-size: 50px; }
+      .trips { grid-template-columns: 1fr; }
+    }
+
+    body.force-landscape {
+      position: fixed;
+      top: 0;
+      left: 100vw;
+      width: 100vh;
+      height: 100vw;
+      min-height: 100vw;
+      transform: rotate(90deg);
+      transform-origin: top left;
+    }
+    body.force-landscape .main-layout { flex-direction: row; align-items: center; }
+    body.force-landscape .left-col { flex: 1.1; }
+    body.force-landscape .right-col { flex: 0.9; justify-content: center; }
+    body.force-landscape .dial-wrap { width: 220px; height: 220px; }
+    body.force-landscape .note-big { font-size: 48px; }
+    body.force-landscape .trips { grid-template-columns: 1fr; }
+
+    /* Page Réglages */
+    .settings-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; }
+    .card { background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid #22272c; }
+    .card-title { font-size: 12px; font-weight: 800; color: var(--neon); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 13px; gap: 8px; }
+    .row input, .row select { background: #0b0d0e; color: #fff; border: 1px solid #333; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+
+    /* Liste verticale des cotations */
+    .tier-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .tier-item { display: grid; grid-template-columns: 1fr 78px 34px 34px; gap: 6px; align-items: center; background: #0b0d0e; padding: 6px 8px; border-radius: 10px; border: 1px solid #24292e; }
+    .tier-item input { width: 100%; background: #15191c; color: #fff; border: 1px solid #333; padding: 7px 6px; border-radius: 6px; text-align: center; font-size: 13px; font-weight: 800; }
+    .btn-plus { background: #162e1e; color: #4ade80; border: 1px solid #22543d; border-radius: 8px; height: 34px; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .btn-del { background: #2c1618; color: #ef4444; border: 1px solid #5c2327; border-radius: 8px; height: 34px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-reset-tiers { background: transparent; color: var(--muted); border: 1px solid #333; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1 : ÉCRAN PRINCIPAL DU VOLANT -->
+  <div id="mainPage" class="page active">
+    <header>
+      <button class="btn-sm" onclick="openSettings()">⚙ Réglages</button>
+      <h1>RECO VOLANT</h1>
+      <div id="statusBadge" style="font-size:11px; color:var(--muted); font-weight:700;">Capteurs OFF</div>
+    </header>
+
+    <div class="main-layout">
+      <div class="left-col">
+        <div class="dial-wrap">
+          <svg viewBox="0 0 300 300" id="dialSvg">
+            <circle cx="150" cy="150" r="120" fill="none" stroke="#22272c" stroke-width="24" />
+            <path id="arcPath" fill="none" stroke="#d4ff00" stroke-width="24" stroke-linecap="butt" />
+            <g id="ticks"></g>
+          </svg>
+          <div class="center-readout">
+            <div class="deg-small" id="degDisplay">0°</div>
+            <div class="note-big" id="noteDisplay">DROIT</div>
+          </div>
+        </div>
+        <button class="btn-cal-main" onclick="calibrate()">🎯 Calibrer Volant (0°)</button>
+      </div>
+
+      <div class="right-col">
+        <div class="trips">
+          <div class="trip-box" onclick="resetTotal()">
+            <div class="trip-title">Total</div>
+            <div class="trip-val" id="totalDist">0.00 km</div>
+            <div class="trip-sub">RAZ Total</div>
+          </div>
+          <div class="trip-box" onclick="resetTrip()">
+            <div class="trip-title">Partiel</div>
+            <div class="trip-val" id="tripDist">0 m</div>
+            <div class="trip-sub">RAZ Partiel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 : RÉGLAGES DÉDIÉS -->
+  <div id="settingsPage" class="page">
+    <header>
+      <button class="btn-sm" onclick="closeSettings()">← Retour</button>
+      <h1>RÉGLAGES</h1>
+      <div style="width:65px;"></div>
+    </header>
+
+    <div class="settings-scroll">
+      <!-- Capteurs & Affichage -->
+      <div class="card">
+        <div class="card-title">Capteurs & Affichage</div>
+        <button class="btn-neon" id="sensorBtn" onclick="startSensors()">📡 Activer Volant & GPS</button>
+        <div id="gpsInfo" style="font-size:11px; color:var(--muted); text-align:center; margin-top:6px;">GPS & Gyroscope en attente</div>
+        <div class="row" style="margin-top:12px;">
+          <span>Orientation écran</span>
+          <button class="btn-sm" id="orientBtn" onclick="toggleOrientation()">🔄 Passer en Paysage</button>
+        </div>
+      </div>
+
+      <!-- Cotations & Seuils en liste -->
+      <div class="card">
+        <div class="card-title">Cotation & Seuils d'angles</div>
+        <div class="row">
+          <span>Système actif</span>
+          <select id="scaleMode" onchange="onModeChange()">
+            <option value="6to1">6 à 1 (6 = Rapide)</option>
+            <option value="5to1">5 à 1 (5 = Rapide)</option>
+            <option value="deg">Angles exacts (°)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <span>Seuil Ligne droite (&lt; °)</span>
+          <input type="number" id="straightThreshold" value="15" onchange="saveSettings(); updateUI();" style="width:78px; text-align:center;" />
+        </div>
+
+        <div id="tiersSection">
+          <div style="display:grid; grid-template-columns: 1fr 78px 34px 34px; gap:6px; font-size:11px; color:var(--muted); margin-top:10px; padding:0 8px;">
+            <span>Note</span>
+            <span style="text-align:center;">Max (°)</span>
+            <span style="text-align:center;">+</span>
+            <span style="text-align:center;">Sup</span>
+          </div>
+          <div class="tier-list" id="tierList"></div>
+          <button class="btn-reset-tiers" onclick="resetDefaultTiers()">Réinitialiser les seuils par défaut</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let fusedAngle = 0, calOffset = 0, currentAngle = 0;
+    let lastTimestamp = null, isLandscape = false;
+    let totalMeters = 0, tripMeters = 0, lastPos = null;
+
+    const DEFAULT_SCALES = {
+      '6to1': [
+        { label: '6', maxDeg: 40 },
+        { label: '5', maxDeg: 70 },
+        { label: '4', maxDeg: 105 },
+        { label: '3', maxDeg: 140 },
+        { label: '2', maxDeg: 165 },
+        { label: '1', maxDeg: 180 }
+      ],
+      '5to1': [
+        { label: '5', maxDeg: 45 },
+        { label: '4', maxDeg: 80 },
+        { label: '3', maxDeg: 115 },
+        { label: '2', maxDeg: 150 },
+        { label: '1', maxDeg: 180 }
+      ]
+    };
+
+    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v2')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
+    const savedMode = localStorage.getItem('rally_mode_v2') || '6to1';
+    const savedStraight = localStorage.getItem('rally_straight_v2') || '15';
+
+    document.getElementById('scaleMode').value = savedMode;
+    document.getElementById('straightThreshold').value = savedStraight;
+
+    // Dessin des graduations du cadran
+    const ticksG = document.getElementById('ticks');
+    for (let a = -180; a <= 180; a += 10) {
+      const rad = (a - 90) * Math.PI / 180;
+      const r1 = 108, r2 = a % 30 === 0 ? 132 : 124;
+      const x1 = 150 + r1 * Math.cos(rad), y1 = 150 + r1 * Math.sin(rad);
+      const x2 = 150 + r2 * Math.cos(rad), y2 = 150 + r2 * Math.sin(rad);
+      const line = document.createElementNS("http://w3.org", "line");
+      line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+      line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+      line.setAttribute("stroke", a === 0 ? "#fff" : "#555");
+      line.setAttribute("stroke-width", a % 30 === 0 ? "2" : "1");
+      ticksG.appendChild(line);
+    }
+
+    function normalize180(deg) {
+      while (deg > 180) deg -= 360;
+      while (deg < -180) deg += 360;
+      return deg;
+    }
+
+    function openSettings() {
+      renderTierList();
+      document.getElementById('mainPage').classList.remove('active');
+      document.getElementById('settingsPage').classList.add('active');
+    }
+
+    function closeSettings() {
+      saveSettings();
+      updateUI();
+      document.getElementById('settingsPage').classList.remove('active');
+      document.getElementById('mainPage').classList.add('active');
+    }
+
+    function saveSettings() {
+      localStorage.setItem('rally_mode_v2', document.getElementById('scaleMode').value);
+      localStorage.setItem('rally_straight_v2', document.getElementById('straightThreshold').value);
+      localStorage.setItem('rally_scales_v2', JSON.stringify(scalesData));
+    }
+
+    function onModeChange() {
+      renderTierList();
+      saveSettings();
+      updateUI();
+    }
+
+    function renderTierList() {
+      const mode = document.getElementById('scaleMode').value;
+      const section = document.getElementById('tiersSection');
+      if (mode === 'deg') {
+        section.style.display = 'none';
+        return;
+      }
+      section.style.display = 'block';
+      const list = scalesData[mode];
+      const container = document.getElementById('tierList');
+      container.innerHTML = list.map((item, idx) => `
+        <div class="tier-item">
+          <input type="text" value="${item.label}" onchange="editTier(${idx}, 'label', this.value)" />
+          <input type="number" min="1" max="180" value="${item.maxDeg}" onchange="editTier(${idx}, 'maxDeg', +this.value)" />
+          <button class="btn-plus" onclick="insertTierAfter(${idx})" title="Ajouter un palier après">+</button>
+          <button class="btn-del" onclick="deleteTier(${idx})" title="Supprimer">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function editTier(idx, field, val) {
+      const mode = document.getElementById('scaleMode').value;
+      scalesData[mode][idx][field] = val;
+      if (field === 'maxDeg') {
+        scalesData[mode].sort((a, b) => a.maxDeg - b.maxDeg);
+        renderTierList();
+      }
+      saveSettings();
+      updateUI();
+    }
+
+    function insertTierAfter(idx) {
+      const mode = document.getElementById('scaleMode').value;
+      const list = scalesData[mode];
+      const currentDeg = list[idx].maxDeg;
+      const nextDeg = (idx + 1 < list.length) ? list[idx + 1].maxDeg : 180;
+      const defaultDeg = Math.min(180, Math.round((currentDeg + nextDeg) / 2));
+
+      list.splice(idx + 1, 0, { label: list[idx].label + '+', maxDeg: defaultDeg });
+      list.sort((a, b) => a.maxDeg - b.maxDeg);
+      renderTierList();
+      saveSettings();
+      updateUI();
+    }
+
+    function deleteTier(idx) {
+      const mode = document.getElementById('scaleMode').value;
+      if (scalesData[mode].length <= 1) return;
+      scalesData[mode].splice(idx, 1);
+      renderTierList();
+      saveSettings();
+      updateUI();
+    }
+
+    function resetDefaultTiers() {
+      const mode = document.getElementById('scaleMode').value;
+      if (DEFAULT_SCALES[mode]) {
+        scalesData[mode] = JSON.parse(JSON.stringify(DEFAULT_SCALES[mode]));
+        renderTierList();
+        saveSettings();
+        updateUI();
+      }
+    }
+
+    function getNoteLabel(absDeg, dir) {
+      const mode = document.getElementById('scaleMode').value;
+      const straight = +document.getElementById('straightThreshold').value;
+
+      if (absDeg < straight) return "DROIT";
+      if (mode === 'deg') return `${dir} ${Math.round(absDeg)}`;
+
+      const list = scalesData[mode] || [];
+      for (let i = 0; i < list.length; i++) {
+        if (absDeg <= list[i].maxDeg) {
+          return `${dir} ${list[i].label}`;
+        }
+      }
+      const last = list[list.length - 1];
+      return last ? `${dir} ${last.label}` : `${dir} ${Math.round(absDeg)}`;
+    }
+
+    function updateUI() {
+      // Sens inversé ici (-1) pour correspondre au sens de braquage réel sur téléphone
+      currentAngle = normalize180(-(fusedAngle - calOffset));
+      const absDeg = Math.abs(currentAngle);
+      const dir = currentAngle < 0 ? "G" : "D";
+
+      document.getElementById('degDisplay').textContent = `${Math.round(absDeg)}°`;
+      const noteEl = document.getElementById('noteDisplay');
+      const label = getNoteLabel(absDeg, dir);
+      noteEl.textContent = label;
+      noteEl.style.fontSize = label.length > 6 ? "40px" : "60px";
+      noteEl.className = "note-big " + (label === "DROIT" ? "" : (currentAngle < 0 ? "dir-g" : "dir-d"));
+
+      const arc = document.getElementById('arcPath');
+      if (absDeg < 1) {
+        arc.setAttribute("d", "");
+      } else {
+        const start = currentAngle < 0 ? currentAngle : 0;
+        const end = currentAngle < 0 ? 0 : currentAngle;
+        const sRad = (start - 90) * Math.PI / 180;
+        const eRad = (end - 90) * Math.PI / 180;
+        const x1 = 150 + 120 * Math.cos(sRad), y1 = 150 + 120 * Math.sin(sRad);
+        const x2 = 150 + 120 * Math.cos(eRad), y2 = 150 + 120 * Math.sin(eRad);
+        const largeArc = absDeg > 180 ? 1 : 0;
+        arc.setAttribute("d", `M ${x1} ${y1} A 120 120 0 ${largeArc} 1 ${x2} ${y2}`);
+        arc.setAttribute("stroke", currentAngle < 0 ? "#38bdf8" : "#d4ff00");
+      }
+    }
+
+    function calibrate() {
+      calOffset = fusedAngle;
+      updateUI();
+    }
+
+    function resetTotal() {
+      totalMeters = 0;
+      updateTrips();
+    }
+
+    function resetTrip() {
+      tripMeters = 0;
+      updateTrips();
+    }
+
+    function updateTrips() {
+      document.getElementById('totalDist').textContent = `${(totalMeters / 1000).toFixed(2)} km`;
+      document.getElementById('tripDist').textContent = `${Math.round(tripMeters)} m`;
+    }
+
+    async function toggleOrientation() {
+      isLandscape = !isLandscape;
+      const btn = document.getElementById('orientBtn');
+      if (isLandscape) {
+        btn.textContent = "🔄 Passer en Portrait";
+        if (screen.orientation && screen.orientation.lock) {
+          try { await screen.orientation.lock('landscape'); return; } catch (e) {}
+        }
+        document.body.classList.add('force-landscape');
+      } else {
+        btn.textContent = "🔄 Passer en Paysage";
+        if (screen.orientation && screen.orientation.unlock) {
+          try { screen.orientation.unlock(); } catch (e) {}
+        }
+        document.body.classList.remove('force-landscape');
+      }
+      setTimeout(calibrate, 150);
+    }
+
+    async function startSensors() {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceMotionEvent.requestPermission();
+          if (perm !== 'granted') return alert("Autorisation des capteurs refusée.");
+        } catch (e) { console.error(e); }
+      }
+
+      window.addEventListener('devicemotion', (e) => {
+        const g = e.accelerationIncludingGravity;
+        const rot = e.rotationRate;
+        if (!g || g.x === null || g.y === null) return;
+
+        const accAngle = Math.atan2(g.x, g.y) * (180 / Math.PI);
+        const now = performance.now();
+
+        if (lastTimestamp !== null && rot && rot.alpha !== null) {
+          const dt = (now - lastTimestamp) / 1000;
+          const gyroRate = rot.alpha || 0;
+          const predicted = normalize180(fusedAngle - gyroRate * dt);
+          const error = normalize180(accAngle - predicted);
+          fusedAngle = normalize180(predicted + error * 0.08);
+        } else {
+          const delta = normalize180(accAngle - fusedAngle);
+          fusedAngle = normalize180(fusedAngle + delta * 0.25);
+        }
+        lastTimestamp = now;
+        updateUI();
+      });
+
+      if ("geolocation" in navigator) {
+        navigator.geolocation.watchPosition((pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          document.getElementById('gpsInfo').textContent = `GPS actif (précision ±${Math.round(accuracy)}m)`;
+          if (lastPos) {
+            const d = calcDist(lastPos.lat, lastPos.lon, latitude, longitude);
+            if (d > 1.5 && accuracy < 25) {
+              totalMeters += d;
+              tripMeters += d;
+              updateTrips();
+            }
+          }
+          lastPos = { lat: latitude, lon: longitude };
+        }, () => {
+          document.getElementById('gpsInfo').textContent = "GPS bloqué (vérifiez le lien HTTPS)";
+        }, { enableHighAccuracy: true, maximumAge: 0 });
+      }
+
+      document.getElementById('sensorBtn').textContent = "✅ Capteurs activés";
+      document.getElementById('statusBadge').textContent = "Volant ACTIF";
+      document.getElementById('statusBadge').style.color = "#4ade80";
+    }
+
+    function calcDist(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    renderTierList();
+    updateUI();
+  </script>
+</body>
+</html>
