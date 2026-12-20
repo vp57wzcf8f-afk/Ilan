@@ -44,14 +44,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(11, 13, 14, 0.85);
+      background: rgba(11, 13, 14, 0.88);
       border: 1.5px solid #262c32;
-      border-radius: 16px;
-      padding: 4px 10px;
+      border-radius: 14px;
+      padding: 3px 8px;
       pointer-events: none;
     }
-    .deg-small { font-size: 20px; color: var(--muted); font-weight: 800; line-height: 1.1; margin-bottom: 2px; }
-    .note-big { font-size: 88px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; }
+    .deg-small { font-size: 20px; color: var(--muted); font-weight: 800; line-height: 1.05; margin-bottom: 1px; }
+    .note-big { font-size: 86px; font-weight: 900; line-height: 0.92; letter-spacing: -2px; }
     .dir-g { color: #38bdf8; }
     .dir-d { color: var(--neon); }
 
@@ -115,7 +115,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      padding-bottom: 40px;
+      padding-bottom: 60px;
     }
     .card { background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid #22272c; flex-shrink: 0; }
     .card-title { font-size: 12px; font-weight: 800; color: var(--neon); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; }
@@ -131,7 +131,7 @@
     .btn-reset-tiers { background: transparent; color: var(--muted); border: 1px solid #333; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; }
 
     /* Carnet de notes dans réglages */
-    .notes-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 200px; overflow-y: auto; }
+    .notes-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 220px; overflow-y: auto; }
     .note-item { display: flex; justify-content: space-between; align-items: center; background: #0b0d0e; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid #24292e; }
     .btn-outline { background: transparent; border: 1.5px solid var(--neon); color: var(--neon); padding: 9px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; flex: 1; }
   </style>
@@ -267,9 +267,9 @@
       ]
     };
 
-    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v3')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
-    const savedMode = localStorage.getItem('rally_mode_v3') || '6to1';
-    const savedStraight = localStorage.getItem('rally_straight_v3') || '15';
+    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v4')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
+    const savedMode = localStorage.getItem('rally_mode_v4') || '6to1';
+    const savedStraight = localStorage.getItem('rally_straight_v4') || '15';
 
     document.getElementById('scaleMode').value = savedMode;
     document.getElementById('straightThreshold').value = savedStraight;
@@ -329,9 +329,9 @@
     }
 
     function saveSettings() {
-      localStorage.setItem('rally_mode_v3', document.getElementById('scaleMode').value);
-      localStorage.setItem('rally_straight_v3', document.getElementById('straightThreshold').value);
-      localStorage.setItem('rally_scales_v3', JSON.stringify(scalesData));
+      localStorage.setItem('rally_mode_v4', document.getElementById('scaleMode').value);
+      localStorage.setItem('rally_straight_v4', document.getElementById('straightThreshold').value);
+      localStorage.setItem('rally_scales_v4', JSON.stringify(scalesData));
     }
 
     function onModeChange() {
