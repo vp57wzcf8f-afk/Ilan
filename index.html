@@ -5,131 +5,188 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Rallye Reco Volant v6</title>
+  <title>Rallye Reco Volant v10</title>
   <style>
     :root {
-      --bg: #07090b;
-      --card: #12161b;
-      --border: #232a33;
+      --bg: #080b10;
+      --panel: #111620;
+      --panel-light: #1a2230;
+      --border: rgba(255, 255, 255, 0.12);
       --neon: #d4ff00;
       --cyan: #00e5ff;
       --green: #16a34a;
-      --green-border: #22c55e;
-      --red: #ef4444;
+      --red: #ff3b30;
       --text: #ffffff;
-      --muted: #8b95a5;
+      --muted: #8b98ad;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
     body {
       display: flex;
       flex-direction: column;
-      padding: 12px;
-      background-image: radial-gradient(circle at 50% 35%, #131922 0%, #07090b 75%);
+      padding: 12px 16px;
+      background-color: #080b10;
+      background-image:
+        radial-gradient(circle at 35% 50%, rgba(0, 229, 255, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 75% 50%, rgba(22, 163, 74, 0.08) 0%, transparent 55%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px);
     }
 
     .page { display: none; flex-direction: column; height: 100%; overflow: hidden; }
     .page.active { display: flex; }
 
-    /* Barre supérieure */
-    header { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 8px; gap: 8px; flex-shrink: 0; }
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 0 8px;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
     .title-wrap { display: flex; align-items: center; gap: 6px; }
-    h1 { font-size: 15px; font-weight: 900; letter-spacing: 1px; color: var(--neon); }
-    .ver-badge { background: #1e293b; color: var(--cyan); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; border: 1px solid #334155; }
+    h1 { font-size: 15px; font-weight: 900; letter-spacing: 1.5px; color: #f1f5f9; text-transform: uppercase; }
+    .ver-badge {
+      background: rgba(212, 255, 0, 0.14);
+      color: var(--neon);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 255, 0, 0.4);
+    }
 
     .btn-sm {
-      background: var(--card);
+      background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 9px 13px;
+      padding: 9px 14px;
       border-radius: 12px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
-    .btn-neon { background: var(--neon); color: #000; border: none; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 900; width: 100%; cursor: pointer; }
+    .btn-sm:active { transform: scale(0.95); background: var(--panel-light); }
 
-    .speed-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
+    .btn-neon {
+      background: var(--neon);
+      color: #05070a;
+      border: none;
+      padding: 13px;
       border-radius: 12px;
-      font-size: 20px;
+      font-size: 14px;
+      font-weight: 900;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    /* Compteur de vitesse */
+    .speed-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 22px;
       font-weight: 900;
       color: var(--text);
       font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
-    .speed-pill small { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .speed-pill small { font-size: 10px; color: var(--muted); font-weight: 800; text-transform: uppercase; }
 
-    /* Interface principale */
+    /* Layout principal */
     .main-layout { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 10px; min-height: 0; }
     .left-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 0; }
-    .right-col { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+    .right-col { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
 
-    .dial-wrap { position: relative; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; }
+    /* Compas 360° grand format */
+    .dial-wrap {
+      position: relative;
+      width: 315px;
+      height: 315px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(17,22,32,0.95) 55%, rgba(8,11,16,0.98) 100%);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.07), 0 18px 40px rgba(0,0,0,0.85);
+    }
     svg { width: 100%; height: 100%; overflow: visible; }
 
-    /* Cadre central compact */
+    /* Affichage central intégré */
     .center-readout {
       position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(7, 9, 11, 0.92);
-      border: 2px solid #28313c;
-      border-radius: 18px;
-      padding: 4px 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.75);
+      padding: 2px 6px;
       pointer-events: none;
     }
-    .deg-small { font-size: 21px; color: var(--muted); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
-    .note-big { font-size: 88px; font-weight: 900; line-height: 0.92; letter-spacing: -2px; }
-    .dir-g { color: var(--cyan); text-shadow: 0 0 18px rgba(0, 229, 255, 0.35); }
-    .dir-d { color: var(--neon); text-shadow: 0 0 18px rgba(212, 255, 0, 0.35); }
+    .deg-small {
+      font-size: 22px;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .note-big {
+      font-size: 92px;
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -2px;
+    }
+    .dir-g { color: var(--cyan); text-shadow: 0 0 28px rgba(0, 229, 255, 0.5); }
+    .dir-d { color: var(--neon); text-shadow: 0 0 28px rgba(212, 255, 0, 0.5); }
 
     /* Bouton Calibrer fixe en bas à gauche */
     .btn-cal-bottom-left {
       position: fixed;
-      bottom: 12px;
-      left: 12px;
-      z-index: 30;
-      background: #1b222c;
+      bottom: 14px;
+      left: 16px;
+      z-index: 40;
+      background: linear-gradient(180deg, #242f42 0%, #151c28 100%);
       color: var(--text);
-      border: 1.5px solid #3b4758;
+      border: 1.5px solid rgba(255,255,255,0.22);
       padding: 12px 16px;
       border-radius: 14px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.7);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.85);
     }
     .btn-cal-bottom-left:active { transform: scale(0.95); border-color: var(--neon); }
 
-    /* Compteurs Total / Partiel */
-    .trips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 56px; }
+    /* Pavés Total / Partiel */
+    .trips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 56px; }
     .trip-box {
-      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
-      border: 1px solid var(--green-border);
+      background: linear-gradient(180deg, #19b352 0%, #117a37 100%);
+      border: 1.5px solid rgba(74, 222, 128, 0.5);
       border-radius: 16px;
-      padding: 12px 10px;
+      padding: 14px 12px;
       text-align: center;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
     }
     .trip-box:active { transform: scale(0.96); }
-    .trip-title { font-size: 11px; font-weight: 800; opacity: 0.92; text-transform: uppercase; letter-spacing: 0.8px; }
-    .trip-val { font-size: 26px; font-weight: 900; margin: 3px 0; font-variant-numeric: tabular-nums; }
-    .trip-sub { font-size: 11px; font-weight: 800; background: rgba(0,0,0,0.28); display: inline-block; padding: 3px 10px; border-radius: 10px; }
+    .trip-title { font-size: 11px; font-weight: 800; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; color: #dcfce7; }
+    .trip-val { font-size: 28px; font-weight: 900; margin: 4px 0; font-variant-numeric: tabular-nums; color: #ffffff; }
+    .trip-sub { font-size: 11px; font-weight: 800; background: rgba(0,0,0,0.32); color: #ffffff; display: inline-block; padding: 3px 12px; border-radius: 8px; }
 
     /* Mode Paysage */
     @media (orientation: landscape) {
-      .main-layout { flex-direction: row; align-items: center; }
-      .left-col { flex: 1.25; }
-      .right-col { flex: 0.85; justify-content: center; }
-      .dial-wrap { width: 240px; height: 240px; }
-      .note-big { font-size: 74px; }
+      .main-layout { flex-direction: row; align-items: center; gap: 20px; }
+      .left-col { flex: 1.15; height: 100%; padding-bottom: 36px; }
+      .right-col { flex: 0.95; justify-content: center; }
+      .dial-wrap { width: min(74vh, 330px); height: min(74vh, 330px); }
+      .note-big { font-size: 76px; }
       .trips { grid-template-columns: 1fr; padding-bottom: 0; }
     }
 
@@ -142,11 +199,11 @@
       transform: rotate(90deg);
       transform-origin: top left;
     }
-    body.force-landscape .main-layout { flex-direction: row; align-items: center; }
-    body.force-landscape .left-col { flex: 1.25; }
-    body.force-landscape .right-col { flex: 0.85; justify-content: center; }
-    body.force-landscape .dial-wrap { width: 230px; height: 230px; }
-    body.force-landscape .note-big { font-size: 70px; }
+    body.force-landscape .main-layout { flex-direction: row; align-items: center; gap: 20px; }
+    body.force-landscape .left-col { flex: 1.15; height: 100%; padding-bottom: 36px; }
+    body.force-landscape .right-col { flex: 0.95; justify-content: center; }
+    body.force-landscape .dial-wrap { width: 255px; height: 255px; }
+    body.force-landscape .note-big { font-size: 72px; }
     body.force-landscape .trips { grid-template-columns: 1fr; padding-bottom: 0; }
 
     /* Page Réglages défilable */
@@ -160,23 +217,29 @@
       gap: 12px;
       padding-bottom: 80px;
     }
-    .card { background: var(--card); border-radius: 14px; padding: 13px; border: 1px solid var(--border); flex-shrink: 0; }
-    .card-title { font-size: 12px; font-weight: 800; color: var(--neon); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.6px; }
+    .card {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .card-title { font-size: 11px; font-weight: 800; color: var(--neon); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.8px; }
     .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 13px; gap: 8px; }
-    .row input, .row select { background: #07090b; color: #fff; border: 1px solid #334155; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .row input, .row select { background: var(--bg); color: #fff; border: 1px solid #2b3544; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; }
 
     /* Liste verticale des cotations */
     .tier-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .tier-item { display: grid; grid-template-columns: 1fr 78px 36px 36px; gap: 6px; align-items: center; background: #07090b; padding: 6px 8px; border-radius: 10px; border: 1px solid #1e293b; }
-    .tier-item input { width: 100%; background: #12161b; color: #fff; border: 1px solid #334155; padding: 7px 6px; border-radius: 6px; text-align: center; font-size: 13px; font-weight: 800; }
-    .btn-plus { background: #143321; color: #4ade80; border: 1px solid #22543d; border-radius: 8px; height: 34px; font-size: 17px; font-weight: 900; cursor: pointer; }
-    .btn-del { background: #2f1519; color: #ef4444; border: 1px solid #5c2327; border-radius: 8px; height: 34px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .btn-reset-tiers { background: transparent; color: var(--muted); border: 1px solid #334155; padding: 9px; border-radius: 8px; font-size: 11px; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; }
+    .tier-item { display: grid; grid-template-columns: 1fr 78px 36px 36px; gap: 6px; align-items: center; background: var(--bg); padding: 6px 8px; border-radius: 10px; border: 1px solid #1e293b; }
+    .tier-item input { width: 100%; background: var(--panel); color: #fff; border: 1px solid #2b3544; padding: 7px 6px; border-radius: 6px; text-align: center; font-size: 13px; font-weight: 800; }
+    .btn-plus { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); border-radius: 8px; height: 34px; font-size: 17px; font-weight: 900; cursor: pointer; }
+    .btn-del { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 8px; height: 34px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-reset-tiers { background: transparent; color: var(--muted); border: 1px solid #2b3544; padding: 9px; border-radius: 8px; font-size: 11px; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; }
 
-    /* Carnet de notes dans réglages */
+    /* Carnet de notes */
     .notes-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 220px; overflow-y: auto; }
-    .note-item { display: flex; justify-content: space-between; align-items: center; background: #07090b; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid #1e293b; }
-    .btn-outline { background: transparent; border: 1.5px solid var(--neon); color: var(--neon); padding: 9px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; flex: 1; }
+    .note-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid #1e293b; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--neon); color: var(--neon); padding: 9px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; flex: 1; }
   </style>
 </head>
 <body>
@@ -186,28 +249,29 @@
     <header>
       <button class="btn-sm" onclick="openSettings()">⚙ Réglages</button>
       <div class="title-wrap">
-        <h1>RECO VOLANT</h1>
-        <span class="ver-badge">v6</span>
+        <h1>Reco Volant</h1>
+        <span class="ver-badge">v10</span>
       </div>
-      <div class="speed-pill"><span id="speedVal">0</span> <small>km/h</small></div>
+      <div class="speed-pill"><span id="speedVal">0</span><small>km/h</small></div>
     </header>
 
     <div class="main-layout">
       <div class="left-col">
         <div class="dial-wrap">
           <svg viewBox="0 0 300 300" id="dialSvg">
-            <!-- Couronne de fond -->
-            <circle cx="150" cy="150" r="120" fill="none" stroke="#18202a" stroke-width="24" />
-            <circle cx="150" cy="150" r="105" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+            <!-- Cercles de structure du compas -->
+            <circle cx="150" cy="150" r="145" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <circle cx="150" cy="150" r="122" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="18" />
+            <circle cx="150" cy="150" r="100" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
             <!-- Arc de braquage actif -->
-            <path id="arcPath" fill="none" stroke="#d4ff00" stroke-width="24" stroke-linecap="butt" />
-            <!-- Graduations 360° -->
+            <path id="arcPath" fill="none" stroke="#d4ff00" stroke-width="18" stroke-linecap="butt" />
+            <!-- Graduations 360° et chiffres -->
             <g id="ticks"></g>
             <!-- Repère point milieu haut (0°) -->
-            <polygon points="150,14 144,4 156,4" fill="#ef4444" />
-            <!-- Aiguille de position volant -->
+            <polygon points="150,18 144,5 156,5" fill="#ff3b30" />
+            <!-- Curseur de position volant -->
             <g id="needleGroup" transform="rotate(0 150 150)">
-              <polygon points="150,22 145,36 155,36" fill="#ffffff" />
+              <polygon points="150,22 144,35 156,35" fill="#ffffff" />
             </g>
           </svg>
           <div class="center-readout">
@@ -240,12 +304,11 @@
   <div id="settingsPage" class="page">
     <header>
       <button class="btn-sm" onclick="closeSettings()">← Retour</button>
-      <h1>RÉGLAGES</h1>
-      <span class="ver-badge">v6</span>
+      <h1>Réglages</h1>
+      <span class="ver-badge">v10</span>
     </header>
 
     <div class="settings-scroll">
-      <!-- Capteurs & Affichage -->
       <div class="card">
         <div class="card-title">Capteurs & Affichage</div>
         <button class="btn-neon" id="sensorBtn" onclick="startSensors()">📡 Activer Volant & GPS</button>
@@ -256,7 +319,6 @@
         </div>
       </div>
 
-      <!-- Cotations & Seuils en liste -->
       <div class="card">
         <div class="card-title">Cotation & Seuils d'angles</div>
         <div class="row">
@@ -274,7 +336,7 @@
         </div>
 
         <div id="tiersSection">
-          <div style="display:grid; grid-template-columns: 1fr 78px 36px 36px; gap:6px; font-size:11px; color:var(--muted); margin-top:10px; padding:0 8px;">
+          <div style="display:grid; grid-template-columns: 1fr 78px 36px 36px; gap: 6px; font-size:11px; color:var(--muted); margin-top:10px; padding:0 8px;">
             <span>Note</span>
             <span style="text-align:center;">Max (°)</span>
             <span style="text-align:center;">+</span>
@@ -285,7 +347,6 @@
         </div>
       </div>
 
-      <!-- Carnet de notes de copilote -->
       <div class="card">
         <div class="card-title">Carnet de Notes</div>
         <div style="display:flex; gap:8px;">
@@ -323,40 +384,41 @@
       ]
     };
 
-    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v6')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
-    const savedMode = localStorage.getItem('rally_mode_v6') || '6to1';
-    const savedStraight = localStorage.getItem('rally_straight_v6') || '15';
+    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v10')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
+    const savedMode = localStorage.getItem('rally_mode_v10') || '6to1';
+    const savedStraight = localStorage.getItem('rally_straight_v10') || '15';
 
     document.getElementById('scaleMode').value = savedMode;
     document.getElementById('straightThreshold').value = savedStraight;
 
-    // Compas complet 360° (-180° à +180°)
+    // Compas complet 360° (-180° à +180°) avec namespace SVG officiel
+    const SVG_NS = "http://w3.org";
     const ticksG = document.getElementById('ticks');
     for (let a = -180; a < 180; a += 5) {
       const rad = (a - 90) * Math.PI / 180;
       const isMajor = a % 30 === 0;
       const isMid = a % 15 === 0;
-      const r1 = 108;
-      const r2 = isMajor ? 133 : (isMid ? 127 : 121);
+      const r1 = 102;
+      const r2 = isMajor ? 115 : (isMid ? 110 : 106);
       const x1 = 150 + r1 * Math.cos(rad), y1 = 150 + r1 * Math.sin(rad);
       const x2 = 150 + r2 * Math.cos(rad), y2 = 150 + r2 * Math.sin(rad);
 
-      const line = document.createElementNS("http://w3.org", "line");
+      const line = document.createElementNS(SVG_NS, "line");
       line.setAttribute("x1", x1); line.setAttribute("y1", y1);
       line.setAttribute("x2", x2); line.setAttribute("y2", y2);
-      line.setAttribute("stroke", a === 0 ? "#ef4444" : (isMajor ? "#ffffff" : "#475569"));
-      line.setAttribute("stroke-width", a === 0 ? "3.5" : (isMajor ? "2" : "1"));
+      line.setAttribute("stroke", a === 0 ? "#ff3b30" : (isMajor ? "#cbd5e1" : "#475569"));
+      line.setAttribute("stroke-width", a === 0 ? "3" : (isMajor ? "1.8" : "1"));
       ticksG.appendChild(line);
 
       if (isMajor) {
-        const rTxt = 144;
+        const rTxt = 138;
         const tx = 150 + rTxt * Math.cos(rad);
         const ty = 150 + rTxt * Math.sin(rad) + 3.5;
-        const txt = document.createElementNS("http://w3.org", "text");
+        const txt = document.createElementNS(SVG_NS, "text");
         txt.setAttribute("x", tx);
         txt.setAttribute("y", ty);
-        txt.setAttribute("fill", a === 0 ? "#ef4444" : "#94a3b8");
-        txt.setAttribute("font-size", "9.5");
+        txt.setAttribute("fill", a === 0 ? "#ff3b30" : "#94a3b8");
+        txt.setAttribute("font-size", "10");
         txt.setAttribute("font-weight", "800");
         txt.setAttribute("text-anchor", "middle");
         txt.textContent = Math.abs(a);
@@ -385,9 +447,9 @@
     }
 
     function saveSettings() {
-      localStorage.setItem('rally_mode_v6', document.getElementById('scaleMode').value);
-      localStorage.setItem('rally_straight_v6', document.getElementById('straightThreshold').value);
-      localStorage.setItem('rally_scales_v6', JSON.stringify(scalesData));
+      localStorage.setItem('rally_mode_v10', document.getElementById('scaleMode').value);
+      localStorage.setItem('rally_straight_v10', document.getElementById('straightThreshold').value);
+      localStorage.setItem('rally_scales_v10', JSON.stringify(scalesData));
     }
 
     function onModeChange() {
@@ -478,7 +540,6 @@
     }
 
     function updateUI() {
-      // Sens global inversé pour correspondre à la rotation du volant sur iPhone
       currentAngle = normalize180(-(fusedAngle - calOffset));
       const absDeg = Math.abs(currentAngle);
       const dir = currentAngle < 0 ? "G" : "D";
@@ -491,11 +552,11 @@
       noteEl.textContent = label;
 
       if (label === "DROIT") {
-        noteEl.style.fontSize = "44px";
+        noteEl.style.fontSize = "46px";
       } else if (label.length > 4) {
-        noteEl.style.fontSize = "52px";
+        noteEl.style.fontSize = "56px";
       } else {
-        noteEl.style.fontSize = "86px";
+        noteEl.style.fontSize = "92px";
       }
       noteEl.className = "note-big " + (label === "DROIT" ? "" : (currentAngle < 0 ? "dir-g" : "dir-d"));
 
@@ -507,10 +568,10 @@
         const end = currentAngle < 0 ? 0 : currentAngle;
         const sRad = (start - 90) * Math.PI / 180;
         const eRad = (end - 90) * Math.PI / 180;
-        const x1 = 150 + 120 * Math.cos(sRad), y1 = 150 + 120 * Math.sin(sRad);
-        const x2 = 150 + 120 * Math.cos(eRad), y2 = 150 + 120 * Math.sin(eRad);
+        const x1 = 150 + 122 * Math.cos(sRad), y1 = 150 + 122 * Math.sin(sRad);
+        const x2 = 150 + 122 * Math.cos(eRad), y2 = 150 + 122 * Math.sin(eRad);
         const largeArc = absDeg > 180 ? 1 : 0;
-        arc.setAttribute("d", `M ${x1} ${y1} A 120 120 0 ${largeArc} 1 ${x2} ${y2}`);
+        arc.setAttribute("d", `M ${x1} ${y1} A 122 122 0 ${largeArc} 1 ${x2} ${y2}`);
         arc.setAttribute("stroke", currentAngle < 0 ? "#00e5ff" : "#d4ff00");
       }
     }
@@ -629,7 +690,7 @@
         <div class="note-item">
           <span style="color:var(--green)">${n.dist} m</span>
           <span>${n.label} <small style="color:var(--muted)">(${n.deg}°)</small></span>
-          <span style="color:#ef4444; cursor:pointer" onclick="notes.splice(${i},1);renderNotes()">✕</span>
+          <span style="color:#f87171; cursor:pointer" onclick="notes.splice(${i},1);renderNotes()">✕</span>
         </div>
       `).join('');
     }
