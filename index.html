@@ -5,29 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Rallye Reco Volant</title>
+  <title>Rallye Reco Volant v5</title>
   <style>
     :root {
-      --bg: #0b0d0e;
-      --card: #15191c;
+      --bg: #07090b;
+      --card: #12161b;
+      --border: #232a33;
       --neon: #d4ff00;
+      --cyan: #00e5ff;
       --green: #16a34a;
+      --green-border: #22c55e;
+      --red: #ef4444;
       --text: #ffffff;
-      --muted: #8e969c;
+      --muted: #8b95a5;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; user-select: none; }
     html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
-    body { display: flex; flex-direction: column; padding: 12px; }
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      background-image: radial-gradient(circle at 50% 35%, #131922 0%, #07090b 75%);
+    }
 
     .page { display: none; flex-direction: column; height: 100%; overflow: hidden; }
     .page.active { display: flex; }
 
-    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 8px; gap: 8px; flex-shrink: 0; }
-    h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; color: var(--neon); }
-    .btn-sm { background: var(--card); color: var(--text); border: 1px solid #2a3036; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .btn-neon { background: var(--neon); color: #000; border: none; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 800; width: 100%; cursor: pointer; }
+    /* Barre supérieure */
+    header { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 8px; gap: 8px; flex-shrink: 0; }
+    .title-wrap { display: flex; align-items: center; gap: 6px; }
+    h1 { font-size: 15px; font-weight: 900; letter-spacing: 1px; color: var(--neon); }
+    .ver-badge { background: #1e293b; color: var(--cyan); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; border: 1px solid #334155; }
 
-    .speed-pill { background: var(--card); border: 1px solid #2a3036; padding: 6px 12px; border-radius: 10px; font-size: 18px; font-weight: 900; color: var(--text); }
+    .btn-sm {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-neon { background: var(--neon); color: #000; border: none; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 900; width: 100%; cursor: pointer; }
+
+    .speed-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
     .speed-pill small { font-size: 11px; color: var(--muted); font-weight: 700; }
 
     /* Interface principale */
@@ -35,58 +67,69 @@
     .left-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 0; }
     .right-col { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
 
-    .dial-wrap { position: relative; width: 295px; height: 295px; display: flex; align-items: center; justify-content: center; }
+    .dial-wrap { position: relative; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; }
     svg { width: 100%; height: 100%; overflow: visible; }
 
+    /* Cadre central compact */
     .center-readout {
       position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(11, 13, 14, 0.88);
-      border: 1.5px solid #262c32;
-      border-radius: 14px;
-      padding: 3px 8px;
+      background: rgba(7, 9, 11, 0.92);
+      border: 2px solid #28313c;
+      border-radius: 18px;
+      padding: 4px 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.75);
       pointer-events: none;
     }
-    .deg-small { font-size: 20px; color: var(--muted); font-weight: 800; line-height: 1.05; margin-bottom: 1px; }
-    .note-big { font-size: 86px; font-weight: 900; line-height: 0.92; letter-spacing: -2px; }
-    .dir-g { color: #38bdf8; }
-    .dir-d { color: var(--neon); }
+    .deg-small { font-size: 21px; color: var(--muted); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .note-big { font-size: 88px; font-weight: 900; line-height: 0.92; letter-spacing: -2px; }
+    .dir-g { color: var(--cyan); text-shadow: 0 0 18px rgba(0, 229, 255, 0.35); }
+    .dir-d { color: var(--neon); text-shadow: 0 0 18px rgba(212, 255, 0, 0.35); }
 
-    /* Bouton Calibrer en bas à gauche */
+    /* Bouton Calibrer fixe en bas à gauche */
     .btn-cal-bottom-left {
       position: fixed;
       bottom: 12px;
       left: 12px;
-      z-index: 20;
-      background: #22272b;
+      z-index: 30;
+      background: #1b222c;
       color: var(--text);
-      border: 1.5px solid #3c444b;
+      border: 1.5px solid #3b4758;
       padding: 12px 16px;
       border-radius: 14px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.7);
     }
-    .btn-cal-bottom-left:active { transform: scale(0.96); border-color: var(--neon); }
+    .btn-cal-bottom-left:active { transform: scale(0.95); border-color: var(--neon); }
 
-    .trips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 54px; }
-    .trip-box { background: var(--green); border-radius: 16px; padding: 12px 10px; text-align: center; cursor: pointer; transition: transform 0.1s; }
+    /* Compteurs Total / Partiel */
+    .trips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 56px; }
+    .trip-box {
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      border: 1px solid var(--green-border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
     .trip-box:active { transform: scale(0.96); }
-    .trip-title { font-size: 12px; font-weight: 800; opacity: 0.95; text-transform: uppercase; letter-spacing: 0.5px; }
-    .trip-val { font-size: 26px; font-weight: 900; margin: 3px 0; }
-    .trip-sub { font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.25); display: inline-block; padding: 3px 10px; border-radius: 10px; }
+    .trip-title { font-size: 11px; font-weight: 800; opacity: 0.92; text-transform: uppercase; letter-spacing: 0.8px; }
+    .trip-val { font-size: 26px; font-weight: 900; margin: 3px 0; font-variant-numeric: tabular-nums; }
+    .trip-sub { font-size: 11px; font-weight: 800; background: rgba(0,0,0,0.28); display: inline-block; padding: 3px 10px; border-radius: 10px; }
 
     /* Mode Paysage */
     @media (orientation: landscape) {
       .main-layout { flex-direction: row; align-items: center; }
-      .left-col { flex: 1.2; }
+      .left-col { flex: 1.25; }
       .right-col { flex: 0.85; justify-content: center; }
-      .dial-wrap { width: 235px; height: 235px; }
-      .note-big { font-size: 72px; }
+      .dial-wrap { width: 240px; height: 240px; }
+      .note-big { font-size: 74px; }
       .trips { grid-template-columns: 1fr; padding-bottom: 0; }
     }
 
@@ -100,10 +143,10 @@
       transform-origin: top left;
     }
     body.force-landscape .main-layout { flex-direction: row; align-items: center; }
-    body.force-landscape .left-col { flex: 1.2; }
+    body.force-landscape .left-col { flex: 1.25; }
     body.force-landscape .right-col { flex: 0.85; justify-content: center; }
-    body.force-landscape .dial-wrap { width: 225px; height: 225px; }
-    body.force-landscape .note-big { font-size: 68px; }
+    body.force-landscape .dial-wrap { width: 230px; height: 230px; }
+    body.force-landscape .note-big { font-size: 70px; }
     body.force-landscape .trips { grid-template-columns: 1fr; padding-bottom: 0; }
 
     /* Page Réglages défilable */
@@ -115,24 +158,24 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      padding-bottom: 60px;
+      padding-bottom: 80px;
     }
-    .card { background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid #22272c; flex-shrink: 0; }
-    .card-title { font-size: 12px; font-weight: 800; color: var(--neon); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; }
+    .card { background: var(--card); border-radius: 14px; padding: 13px; border: 1px solid var(--border); flex-shrink: 0; }
+    .card-title { font-size: 12px; font-weight: 800; color: var(--neon); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.6px; }
     .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 13px; gap: 8px; }
-    .row input, .row select { background: #0b0d0e; color: #fff; border: 1px solid #333; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .row input, .row select { background: #07090b; color: #fff; border: 1px solid #334155; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; }
 
     /* Liste verticale des cotations */
     .tier-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .tier-item { display: grid; grid-template-columns: 1fr 78px 34px 34px; gap: 6px; align-items: center; background: #0b0d0e; padding: 6px 8px; border-radius: 10px; border: 1px solid #24292e; }
-    .tier-item input { width: 100%; background: #15191c; color: #fff; border: 1px solid #333; padding: 7px 6px; border-radius: 6px; text-align: center; font-size: 13px; font-weight: 800; }
-    .btn-plus { background: #162e1e; color: #4ade80; border: 1px solid #22543d; border-radius: 8px; height: 34px; font-size: 16px; font-weight: 900; cursor: pointer; }
-    .btn-del { background: #2c1618; color: #ef4444; border: 1px solid #5c2327; border-radius: 8px; height: 34px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .btn-reset-tiers { background: transparent; color: var(--muted); border: 1px solid #333; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; }
+    .tier-item { display: grid; grid-template-columns: 1fr 78px 36px 36px; gap: 6px; align-items: center; background: #07090b; padding: 6px 8px; border-radius: 10px; border: 1px solid #1e293b; }
+    .tier-item input { width: 100%; background: #12161b; color: #fff; border: 1px solid #334155; padding: 7px 6px; border-radius: 6px; text-align: center; font-size: 13px; font-weight: 800; }
+    .btn-plus { background: #143321; color: #4ade80; border: 1px solid #22543d; border-radius: 8px; height: 34px; font-size: 17px; font-weight: 900; cursor: pointer; }
+    .btn-del { background: #2f1519; color: #ef4444; border: 1px solid #5c2327; border-radius: 8px; height: 34px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-reset-tiers { background: transparent; color: var(--muted); border: 1px solid #334155; padding: 9px; border-radius: 8px; font-size: 11px; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; }
 
     /* Carnet de notes dans réglages */
     .notes-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 220px; overflow-y: auto; }
-    .note-item { display: flex; justify-content: space-between; align-items: center; background: #0b0d0e; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid #24292e; }
+    .note-item { display: flex; justify-content: space-between; align-items: center; background: #07090b; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid #1e293b; }
     .btn-outline { background: transparent; border: 1.5px solid var(--neon); color: var(--neon); padding: 9px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; flex: 1; }
   </style>
 </head>
@@ -142,7 +185,10 @@
   <div id="mainPage" class="page active">
     <header>
       <button class="btn-sm" onclick="openSettings()">⚙ Réglages</button>
-      <h1>RECO VOLANT</h1>
+      <div class="title-wrap">
+        <h1>RECO VOLANT</h1>
+        <span class="ver-badge">v5</span>
+      </div>
       <div class="speed-pill"><span id="speedVal">0</span> <small>km/h</small></div>
     </header>
 
@@ -150,9 +196,19 @@
       <div class="left-col">
         <div class="dial-wrap">
           <svg viewBox="0 0 300 300" id="dialSvg">
-            <circle cx="150" cy="150" r="120" fill="none" stroke="#22272c" stroke-width="24" />
+            <!-- Couronne de fond -->
+            <circle cx="150" cy="150" r="120" fill="none" stroke="#18202a" stroke-width="24" />
+            <circle cx="150" cy="150" r="105" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+            <!-- Arc de braquage actif -->
             <path id="arcPath" fill="none" stroke="#d4ff00" stroke-width="24" stroke-linecap="butt" />
+            <!-- Graduations 360° -->
             <g id="ticks"></g>
+            <!-- Repère point milieu haut (0°) -->
+            <polygon points="150,14 144,4 156,4" fill="#ef4444" />
+            <!-- Aiguille de position volant -->
+            <g id="needleGroup" transform="rotate(0 150 150)">
+              <polygon points="150,22 145,36 155,36" fill="#ffffff" />
+            </g>
           </svg>
           <div class="center-readout">
             <div class="deg-small" id="degDisplay">0°</div>
@@ -185,7 +241,7 @@
     <header>
       <button class="btn-sm" onclick="closeSettings()">← Retour</button>
       <h1>RÉGLAGES</h1>
-      <div style="width:65px;"></div>
+      <span class="ver-badge">v5</span>
     </header>
 
     <div class="settings-scroll">
@@ -218,7 +274,7 @@
         </div>
 
         <div id="tiersSection">
-          <div style="display:grid; grid-template-columns: 1fr 78px 34px 34px; gap:6px; font-size:11px; color:var(--muted); margin-top:10px; padding:0 8px;">
+          <div style="display:grid; grid-template-columns: 1fr 78px 36px 36px; gap:6px; font-size:11px; color:var(--muted); margin-top:10px; padding:0 8px;">
             <span>Note</span>
             <span style="text-align:center;">Max (°)</span>
             <span style="text-align:center;">+</span>
@@ -267,9 +323,9 @@
       ]
     };
 
-    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v4')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
-    const savedMode = localStorage.getItem('rally_mode_v4') || '6to1';
-    const savedStraight = localStorage.getItem('rally_straight_v4') || '15';
+    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v5')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
+    const savedMode = localStorage.getItem('rally_mode_v5') || '6to1';
+    const savedStraight = localStorage.getItem('rally_straight_v5') || '15';
 
     document.getElementById('scaleMode').value = savedMode;
     document.getElementById('straightThreshold').value = savedStraight;
@@ -288,7 +344,7 @@
       const line = document.createElementNS("http://w3.org", "line");
       line.setAttribute("x1", x1); line.setAttribute("y1", y1);
       line.setAttribute("x2", x2); line.setAttribute("y2", y2);
-      line.setAttribute("stroke", a === 0 ? "#ef4444" : (isMajor ? "#ffffff" : "#4b5563"));
+      line.setAttribute("stroke", a === 0 ? "#ef4444" : (isMajor ? "#ffffff" : "#475569"));
       line.setAttribute("stroke-width", a === 0 ? "3.5" : (isMajor ? "2" : "1"));
       ticksG.appendChild(line);
 
@@ -299,7 +355,7 @@
         const txt = document.createElementNS("http://w3.org", "text");
         txt.setAttribute("x", tx);
         txt.setAttribute("y", ty);
-        txt.setAttribute("fill", a === 0 ? "#ef4444" : "#9ca3af");
+        txt.setAttribute("fill", a === 0 ? "#ef4444" : "#94a3b8");
         txt.setAttribute("font-size", "9.5");
         txt.setAttribute("font-weight", "800");
         txt.setAttribute("text-anchor", "middle");
@@ -329,9 +385,9 @@
     }
 
     function saveSettings() {
-      localStorage.setItem('rally_mode_v4', document.getElementById('scaleMode').value);
-      localStorage.setItem('rally_straight_v4', document.getElementById('straightThreshold').value);
-      localStorage.setItem('rally_scales_v4', JSON.stringify(scalesData));
+      localStorage.setItem('rally_mode_v5', document.getElementById('scaleMode').value);
+      localStorage.setItem('rally_straight_v5', document.getElementById('straightThreshold').value);
+      localStorage.setItem('rally_scales_v5', JSON.stringify(scalesData));
     }
 
     function onModeChange() {
@@ -422,12 +478,14 @@
     }
 
     function updateUI() {
-      // Sens normal
+      // Calcul invariable quel que soit le mode Portrait ou Paysage (calOffset compense la rotation de 90°)
       currentAngle = normalize180(fusedAngle - calOffset);
       const absDeg = Math.abs(currentAngle);
       const dir = currentAngle < 0 ? "G" : "D";
 
       document.getElementById('degDisplay').textContent = `${Math.round(absDeg)}°`;
+      document.getElementById('needleGroup').setAttribute("transform", `rotate(${currentAngle} 150 150)`);
+
       const noteEl = document.getElementById('noteDisplay');
       const label = getNoteLabel(absDeg, dir);
       noteEl.textContent = label;
@@ -453,7 +511,7 @@
         const x2 = 150 + 120 * Math.cos(eRad), y2 = 150 + 120 * Math.sin(eRad);
         const largeArc = absDeg > 180 ? 1 : 0;
         arc.setAttribute("d", `M ${x1} ${y1} A 120 120 0 ${largeArc} 1 ${x2} ${y2}`);
-        arc.setAttribute("stroke", currentAngle < 0 ? "#38bdf8" : "#d4ff00");
+        arc.setAttribute("stroke", currentAngle < 0 ? "#00e5ff" : "#d4ff00");
       }
     }
 
@@ -477,23 +535,19 @@
       document.getElementById('tripDist').textContent = `${Math.round(tripMeters)} m`;
     }
 
-    async function toggleOrientation() {
+    function toggleOrientation() {
       isLandscape = !isLandscape;
       const btn = document.getElementById('orientBtn');
+      // On utilise uniquement la rotation CSS contrôlée pour éviter que le système ne ré-inverse les axes capteurs
       if (isLandscape) {
         btn.textContent = "🔄 Passer en Portrait";
-        if (screen.orientation && screen.orientation.lock) {
-          try { await screen.orientation.lock('landscape'); return; } catch (e) {}
-        }
         document.body.classList.add('force-landscape');
       } else {
         btn.textContent = "🔄 Passer en Paysage";
-        if (screen.orientation && screen.orientation.unlock) {
-          try { screen.orientation.unlock(); } catch (e) {}
-        }
         document.body.classList.remove('force-landscape');
       }
-      setTimeout(calibrate, 150);
+      // Recalibrer le 0° immédiatement après le pivotement physique du téléphone sur le volant
+      setTimeout(calibrate, 120);
     }
 
     async function startSensors() {
@@ -509,6 +563,7 @@
         const rot = e.rotationRate;
         if (!g || g.x === null || g.y === null) return;
 
+        // Angle physique brut du boîtier (g.x et g.y ne changent jamais de sens entre portrait et paysage)
         const accAngle = Math.atan2(g.x, g.y) * (180 / Math.PI);
         const now = performance.now();
 
