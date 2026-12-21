@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Rallye Reco Volant v5</title>
+  <title>Rallye Reco Volant v6</title>
   <style>
     :root {
       --bg: #07090b;
@@ -187,7 +187,7 @@
       <button class="btn-sm" onclick="openSettings()">⚙ Réglages</button>
       <div class="title-wrap">
         <h1>RECO VOLANT</h1>
-        <span class="ver-badge">v5</span>
+        <span class="ver-badge">v6</span>
       </div>
       <div class="speed-pill"><span id="speedVal">0</span> <small>km/h</small></div>
     </header>
@@ -241,7 +241,7 @@
     <header>
       <button class="btn-sm" onclick="closeSettings()">← Retour</button>
       <h1>RÉGLAGES</h1>
-      <span class="ver-badge">v5</span>
+      <span class="ver-badge">v6</span>
     </header>
 
     <div class="settings-scroll">
@@ -323,9 +323,9 @@
       ]
     };
 
-    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v5')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
-    const savedMode = localStorage.getItem('rally_mode_v5') || '6to1';
-    const savedStraight = localStorage.getItem('rally_straight_v5') || '15';
+    let scalesData = JSON.parse(localStorage.getItem('rally_scales_v6')) || JSON.parse(JSON.stringify(DEFAULT_SCALES));
+    const savedMode = localStorage.getItem('rally_mode_v6') || '6to1';
+    const savedStraight = localStorage.getItem('rally_straight_v6') || '15';
 
     document.getElementById('scaleMode').value = savedMode;
     document.getElementById('straightThreshold').value = savedStraight;
@@ -385,9 +385,9 @@
     }
 
     function saveSettings() {
-      localStorage.setItem('rally_mode_v5', document.getElementById('scaleMode').value);
-      localStorage.setItem('rally_straight_v5', document.getElementById('straightThreshold').value);
-      localStorage.setItem('rally_scales_v5', JSON.stringify(scalesData));
+      localStorage.setItem('rally_mode_v6', document.getElementById('scaleMode').value);
+      localStorage.setItem('rally_straight_v6', document.getElementById('straightThreshold').value);
+      localStorage.setItem('rally_scales_v6', JSON.stringify(scalesData));
     }
 
     function onModeChange() {
@@ -478,8 +478,8 @@
     }
 
     function updateUI() {
-      // Calcul invariable quel que soit le mode Portrait ou Paysage (calOffset compense la rotation de 90°)
-      currentAngle = normalize180(fusedAngle - calOffset);
+      // Sens global inversé pour correspondre à la rotation du volant sur iPhone
+      currentAngle = normalize180(-(fusedAngle - calOffset));
       const absDeg = Math.abs(currentAngle);
       const dir = currentAngle < 0 ? "G" : "D";
 
@@ -538,7 +538,6 @@
     function toggleOrientation() {
       isLandscape = !isLandscape;
       const btn = document.getElementById('orientBtn');
-      // On utilise uniquement la rotation CSS contrôlée pour éviter que le système ne ré-inverse les axes capteurs
       if (isLandscape) {
         btn.textContent = "🔄 Passer en Portrait";
         document.body.classList.add('force-landscape');
@@ -546,7 +545,6 @@
         btn.textContent = "🔄 Passer en Paysage";
         document.body.classList.remove('force-landscape');
       }
-      // Recalibrer le 0° immédiatement après le pivotement physique du téléphone sur le volant
       setTimeout(calibrate, 120);
     }
 
@@ -563,7 +561,6 @@
         const rot = e.rotationRate;
         if (!g || g.x === null || g.y === null) return;
 
-        // Angle physique brut du boîtier (g.x et g.y ne changent jamais de sens entre portrait et paysage)
         const accAngle = Math.atan2(g.x, g.y) * (180 / Math.PI);
         const now = performance.now();
 
